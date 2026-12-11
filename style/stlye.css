@@ -1,0 +1,9 @@
+.wrapper {
+  margin-inline: auto;
+  /* 중앙정렬 */
+  max-width: 1280px;
+  padding-inline: 2.5rem;
+}
+.flow > *:has(+ *) {
+  margin-block-start: 1em;
+}
