@@ -1,0 +1,177 @@
+/* =================================================
+   1. 공통 + 모바일 기본 (360px ~ 659px)
+   각도: 90° → 62°
+   ================================================= */
+:root {
+  --dx: clamp(0px, calc(100vw - 520px), 140px);
+  --dy: clamp(0px, calc(660px - 100vw), 140px);
+  --angle: atan2(
+    sin(90deg) * var(--dy) + sin(62deg) * var(--dx),
+    cos(90deg) * var(--dy) + cos(62deg) * var(--dx)
+  );
+
+  /* 글자 크기 및 바깥 여백 (가로 폭 기준) */
+  --h1-size: clamp(108px, calc(9.44vw + 74px), 255px);
+  --p-size: clamp(14px, calc(0.56vw + 8px), 19px);
+  --edge: clamp(12px, calc(1.11vw + 8px), 28px);
+
+  /* The · Modern · Quartet · Jazz 사이의 일정한 세로 간격 */
+  --v-gap: calc(var(--h1-size) * 0.12);
+
+  /* 각 블록의 회전 전 실제 크기 (굵은 Helvetica/Arial 기준) */
+  --h1-h: calc(var(--h1-size) * 0.85);
+  --p-gap: 4px;
+  --box-h: calc(var(--h1-h) + var(--p-gap) + var(--p-size) * 1.1);
+  --w-modern: calc(var(--h1-size) * 3.55);
+  --w-quartet: calc(var(--h1-size) * 3.45);
+
+  /* 회전 각도(sin·cos)를 반영해 실제로 차지하는 세로 높이 */
+  --modern-vis-h: calc(
+    var(--w-modern) * sin(var(--angle)) + var(--box-h) * cos(var(--angle))
+  );
+  --quartet-vis-h: calc(
+    var(--w-quartet) * sin(var(--angle)) + var(--box-h) * cos(var(--angle))
+  );
+
+  /* svh 없이 위에서부터 순서대로 누적한 시각적 시작선 */
+  --the-top: var(--edge);
+  --modern-vis-top: calc(var(--the-top) + var(--h1-h) + var(--v-gap));
+  --quartet-vis-top: calc(
+    var(--modern-vis-top) + var(--modern-vis-h) + var(--v-gap)
+  );
+  --jazz-top: calc(
+    var(--quartet-vis-top) + var(--quartet-vis-h) + var(--v-gap)
+  );
+
+  /* 포스터 전체 높이 고정 (창 세로가 짧아져도 압축되지 않음) */
+  --poster-h: calc(var(--jazz-top) + var(--h1-h) + var(--edge));
+
+  /* Jazz 위치 전환 계수: 62° 이하(0) → 15° 이상(1) */
+  --jazz-t: clamp(0, calc((cos(var(--angle)) - 0.469) * 2.012), 1);
+}
+
+html {
+  overflow-x: clip;
+  background-color: #ffffff;
+}
+
+body {
+  position: relative;
+  width: 100%;
+  height: var(--poster-h);
+  min-height: var(--poster-h);
+  overflow-x: clip;
+  background-color: #ffffff;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+h1,
+p {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+h1 {
+  font-size: var(--h1-size);
+  line-height: 0.85;
+  letter-spacing: -0.02em;
+}
+
+p {
+  font-size: var(--p-size);
+  line-height: 1.1;
+}
+
+/* 1. The + Kurtheater Baden (항상 좁은 간격 유지, HTML 순서 무관) */
+.The {
+  position: absolute;
+  top: var(--the-top);
+  left: var(--edge);
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: start;
+  column-gap: clamp(6px, 0.9vw, 14px);
+}
+
+.The p {
+  grid-column: 1;
+  grid-row: 1;
+  margin-top: 0.08em;
+}
+
+.The h1 {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+/* 2. Modern (90° → 0°) */
+.Modern {
+  position: absolute;
+  top: calc(var(--modern-vis-top) + var(--w-modern) * sin(var(--angle)));
+  right: calc(var(--edge) - 12% * sin(var(--angle) * 2));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--p-gap);
+  transform-origin: top right;
+  transform: rotate(var(--angle));
+}
+
+.Modern p {
+  padding-left: 0.7em;
+}
+
+/* 3. Quartet (-90° → 0°) */
+.Quartet {
+  position: absolute;
+  top: calc(var(--quartet-vis-top) + var(--w-quartet) * sin(var(--angle)));
+  left: calc(var(--edge) - 3% * sin(var(--angle) * 2));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--p-gap);
+  transform-origin: top left;
+  transform: rotate(calc(var(--angle) * -1));
+}
+
+.Quartet p {
+  padding-left: 0.05em;
+}
+
+/* 4. Jazz (top 기준으로 고정, 모바일 중앙 → 데스크탑 우측 끝) */
+.Jazz {
+  position: absolute;
+  top: var(--jazz-top);
+  left: calc(50% + (50% - var(--edge)) * var(--jazz-t));
+  transform: translateX(calc(-50% - 50% * var(--jazz-t)));
+}
+
+/* =================================================
+   2. 타블렛 (660px ~ 1188px)
+   각도: 62° → 15°
+   ================================================= */
+@media (min-width: 660px) {
+  :root {
+    --dx: clamp(0px, calc(100vw - 660px), 529px);
+    --dy: clamp(0px, calc(1189px - 100vw), 529px);
+    --angle: atan2(
+      sin(62deg) * var(--dy) + sin(15deg) * var(--dx),
+      cos(62deg) * var(--dy) + cos(15deg) * var(--dx)
+    );
+  }
+}
+
+/* =================================================
+   3. 데스크탑 (1189px ~ 1440px+)
+   각도: 15° → 0°
+   ================================================= */
+@media (min-width: 1189px) {
+  :root {
+    --dx: clamp(0px, calc(100vw - 1189px), 251px);
+    --dy: clamp(0px, calc(1440px - 100vw), 251px);
+    --angle: atan2(
+      sin(15deg) * var(--dy) + sin(0deg) * var(--dx),
+      cos(15deg) * var(--dy) + cos(0deg) * var(--dx)
+    );
+  }
+}
